@@ -1,0 +1,305 @@
+
+/* =========================
+   RESET
+========================= */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* =========================
+   BODY - CYBERPUNK BACKGROUND
+========================= */
+body {
+    font-family: Arial, sans-serif;
+
+    background:
+        linear-gradient(
+            rgba(5, 5, 8, 0.18),
+            rgba(5, 5, 8, 0.18)
+        ),
+        url("./cyberpunk-bg.png");
+
+    background-color: #080609;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+
+    color: white;
+    min-height: 100vh;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 20px;
+
+    position: relative;
+}
+
+/* =========================
+   EFEK CAHAYA BACKGROUND
+========================= */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+
+    background:
+        radial-gradient(
+            circle at 10% 15%,
+            rgba(230, 0, 35, 0.12),
+            transparent 30%
+        ),
+        radial-gradient(
+            circle at 90% 85%,
+            rgba(230, 0, 35, 0.12),
+            transparent 30%
+        );
+
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* =========================
+   CONTAINER
+========================= */
+.container {
+    position: relative;
+    z-index: 1;
+
+    width: 100%;
+    max-width: 520px;
+
+    background: rgba(25, 25, 27, 0.96);
+
+    padding: 30px;
+
+    border: 2px solid #ffffff;
+    border-radius: 15px;
+
+    box-shadow:
+        0 0 15px rgba(230, 0, 35, 0.25),
+        8px 8px 0 #e60023;
+
+    backdrop-filter: blur(8px);
+
+    transition: 0.3s;
+}
+
+.container:hover {
+    box-shadow:
+        0 0 25px rgba(230, 0, 35, 0.35),
+        8px 8px 0 #e60023;
+}
+
+/* =========================
+   HEADER
+========================= */
+.header h1 {
+    display: inline-block;
+
+    background: #e60023;
+    padding: 5px 15px;
+
+    font-size: 30px;
+    font-style: italic;
+
+    margin-bottom: 12px;
+
+    box-shadow:
+        0 0 12px rgba(230, 0, 35, 0.5);
+}
+
+.header p {
+    color: #cccccc;
+    margin-bottom: 22px;
+}
+
+/* =========================
+   INPUT AREA
+========================= */
+.input-area {
+    display: flex;
+    gap: 10px;
+}
+
+.input-area input {
+    flex: 1;
+    min-width: 0;
+
+    padding: 13px;
+    font-size: 15px;
+
+    border: 3px solid #e60023;
+    border-radius: 9px;
+
+    outline: none;
+
+    transition: 0.2s;
+}
+
+.input-area input:focus {
+    border-color: white;
+
+    box-shadow:
+        0 0 12px rgba(230, 0, 35, 0.5);
+}
+
+/* =========================
+   BUTTON TAMBAH
+========================= */
+.input-area button {
+    padding: 12px 20px;
+
+    background: #e60023;
+    color: white;
+
+    border: none;
+    border-radius: 9px;
+
+    font-weight: bold;
+    cursor: pointer;
+
+    transition: 0.2s;
+}
+
+.input-area button:hover {
+    background: #b8001c;
+
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 0 15px rgba(230, 0, 35, 0.6);
+}
+
+/* =========================
+   ERROR
+========================= */
+#pesan-error {
+    color: #ff6666;
+    font-weight: bold;
+    font-size: 13px;
+
+    margin-top: 10px;
+    min-height: 16px;
+}
+
+/* =========================
+   DAFTAR TUGAS
+========================= */
+#daftar {
+    list-style: none;
+    margin-top: 8px;
+}
+
+/* =========================
+   ITEM TUGAS
+========================= */
+#daftar li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+
+    background: #090909;
+
+    padding: 12px;
+    margin-bottom: 10px;
+
+    border-left: 6px solid #e60023;
+    border-radius: 9px;
+
+    transition: 0.2s;
+}
+
+#daftar li:hover {
+    background: #252525;
+
+    box-shadow:
+        0 0 10px rgba(230, 0, 35, 0.2);
+}
+
+/* =========================
+   TEKS TUGAS
+========================= */
+.teks-tugas {
+    flex: 1;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+/* =========================
+   TUGAS SELESAI
+========================= */
+.selesai .teks-tugas {
+    text-decoration: line-through;
+    color: #888888;
+}
+
+/* =========================
+   TOMBOL HAPUS
+========================= */
+.btn-hapus {
+    background: transparent;
+    color: white;
+
+    border: 2px solid #e60023;
+    border-radius: 7px;
+
+    padding: 7px 12px;
+    cursor: pointer;
+
+    transition: 0.2s;
+}
+
+.btn-hapus:hover {
+    background: #e60023;
+
+    box-shadow:
+        0 0 10px rgba(230, 0, 35, 0.5);
+}
+
+/* =========================
+   FOOTER
+========================= */
+.footer {
+    display: flex;
+    justify-content: flex-end;
+
+    margin-top: 10px;
+}
+
+#progress {
+    color: #aaaaaa;
+    font-size: 13px;
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+@media (max-width: 480px) {
+
+    body {
+        background-attachment: scroll;
+        padding: 15px;
+    }
+
+    .container {
+        padding: 20px;
+    }
+
+    .input-area {
+        gap: 7px;
+    }
+
+    .input-area button {
+        padding: 10px;
+    }
+
+    .header h1 {
+        font-size: 25px;
+    }
+}
