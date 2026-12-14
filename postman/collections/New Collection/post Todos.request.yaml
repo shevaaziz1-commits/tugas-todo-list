@@ -1,0 +1,8 @@
+$kind: http-request
+description: ""
+url: http://localhost:3000/api/todos
+method: POST
+body:
+  type: json
+  content: '{ "text": "Belajar CORS" }'
+order: 2000
