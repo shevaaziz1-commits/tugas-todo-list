@@ -1,64 +1,73 @@
 
 document.addEventListener("DOMContentLoaded", function () {
 
-    // Mengambil elemen HTML
+    // 1. Alamat backend
+    const API_URL = "http://localhost:3000/api/todos";
+
+    // 2. Mengambil elemen HTML
     const input = document.querySelector("#input-tugas");
     const btnTambah = document.querySelector("#btn-tambah");
     const pesanError = document.querySelector("#pesan-error");
     const daftar = document.querySelector("#daftar");
     const progress = document.querySelector("#progress");
 
-    // Memastikan elemen HTML ditemukan
+    // 3. Memastikan elemen HTML ditemukan
     if (!input || !btnTambah || !pesanError || !daftar || !progress) {
         console.error("Ada elemen HTML yang tidak ditemukan!");
         return;
     }
 
-    // Mengambil data dari localStorage
+    // Data tugas dari backend
     let daftarTugas = [];
 
-    try {
-        daftarTugas = JSON.parse(
-            localStorage.getItem("tugas")
-        ) || [];
-    } catch (error) {
-        console.error("Data penyimpanan rusak:", error);
-        daftarTugas = [];
+    // 4. READ: Mengambil data dari backend
+    async function ambilTodos() {
+
+        try {
+            const response = await fetch(API_URL);
+
+            if (!response.ok) {
+                throw new Error("Gagal mengambil data tugas");
+            }
+
+            const hasil = await response.json();
+
+            daftarTugas = hasil.data;
+
+            tampilkanTugas();
+
+            pesanError.textContent = "";
+
+        } catch (error) {
+            console.error("Error mengambil data:", error);
+
+            daftar.innerHTML = "";
+            pesanError.textContent = "Gagal memuat data. Periksa backend!";
+            progress.textContent = "Data tidak tersedia";
+        }
     }
 
-    // Menyimpan data
-    function simpanTugas() {
-        localStorage.setItem(
-            "tugas",
-            JSON.stringify(daftarTugas)
-        );
-    }
-
-    // Menampilkan tugas
+    // 5. Menampilkan tugas
     function tampilkanTugas() {
 
         daftar.innerHTML = "";
 
-        daftarTugas.forEach(function (tugas, index) {
+        daftarTugas.forEach(function (tugas) {
 
             const item = document.createElement("li");
 
-            if (tugas.selesai) {
+            if (tugas.completed) {
                 item.classList.add("selesai");
             }
 
             const teks = document.createElement("span");
             teks.className = "teks-tugas";
-            teks.textContent = tugas.nama;
+            teks.textContent = tugas.text;
 
-            // Klik teks untuk menandai selesai
+            // UPDATE: Klik teks untuk mengubah status di backend
             teks.addEventListener("click", function () {
 
-                daftarTugas[index].selesai =
-                    !daftarTugas[index].selesai;
-
-                simpanTugas();
-                tampilkanTugas();
+                updateTodo(tugas.id, !tugas.completed);
 
             });
 
@@ -70,10 +79,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             btnHapus.addEventListener("click", function () {
 
-                daftarTugas.splice(index, 1);
-
-                simpanTugas();
-                tampilkanTugas();
+                hapusTodo(tugas.id);
 
             });
 
@@ -84,9 +90,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
         });
 
-        // Menghitung progres
+        // Menghitung progress
         const selesai = daftarTugas.filter(
-            tugas => tugas.selesai
+            tugas => tugas.completed
         ).length;
 
         progress.textContent =
@@ -94,12 +100,124 @@ document.addEventListener("DOMContentLoaded", function () {
 
     }
 
-    // Menambahkan tugas
+    // 6. CREATE: Menambahkan tugas ke backend
+    async function tambahTodo(text) {
+
+        try {
+
+            const response = await fetch(API_URL, {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({ text: text })
+
+            });
+
+            const hasil = await response.json();
+
+            if (!response.ok) {
+                throw new Error(hasil.message || "Gagal menambahkan tugas");
+            }
+
+            pesanError.textContent = "";
+
+            // Sinkronisasi data
+            await ambilTodos();
+
+            input.value = "";
+            input.focus();
+
+        } catch (error) {
+
+            console.error("Error menambahkan tugas:", error);
+            pesanError.textContent = error.message;
+
+        }
+    }
+
+    // 7. UPDATE: Mengubah status tugas di backend
+    async function updateTodo(id, completed) {
+
+        try {
+
+            const response = await fetch(
+                `${API_URL}/${id}`,
+                {
+                    method: "PUT",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        completed: completed
+                    })
+                }
+            );
+
+            const hasil = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    hasil.message || "Gagal memperbarui tugas"
+                );
+            }
+
+            pesanError.textContent = "";
+
+            // Mengambil ulang data terbaru dari backend
+            await ambilTodos();
+
+        } catch (error) {
+
+            console.error("Error memperbarui tugas:", error);
+            pesanError.textContent = error.message;
+
+        }
+    }
+
+    // 8. DELETE: Menghapus tugas dari backend
+    async function hapusTodo(id) {
+
+        try {
+
+            const response = await fetch(
+                `${API_URL}/${id}`,
+                {
+                    method: "DELETE"
+                }
+            );
+
+            const hasil = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    hasil.message || "Gagal menghapus tugas"
+                );
+            }
+
+            pesanError.textContent = "";
+
+            // Sinkronisasi data
+            await ambilTodos();
+
+        } catch (error) {
+
+            console.error("Error menghapus tugas:", error);
+            pesanError.textContent = error.message;
+
+        }
+    }
+
+    // 9. Menambahkan tugas
     function tambahTugas() {
 
         const teks = input.value.trim();
 
-        // Validasi kosong
         if (teks === "") {
 
             pesanError.textContent =
@@ -110,34 +228,28 @@ document.addEventListener("DOMContentLoaded", function () {
 
         pesanError.textContent = "";
 
-        daftarTugas.push({
-            nama: teks,
-            selesai: false
-        });
-
-        simpanTugas();
-        tampilkanTugas();
-
-        input.value = "";
-        input.focus();
+        tambahTodo(teks);
 
     }
 
-    // Tombol tambah
+    // 10. Tombol tambah
     btnTambah.addEventListener("click", tambahTugas);
 
-    // Tombol Enter
+    // 11. Tombol Enter
     input.addEventListener("keydown", function (event) {
 
         if (event.key === "Enter") {
+
+            event.preventDefault();
             tambahTugas();
+
         }
 
     });
 
-    // Menampilkan data ketika website dibuka
-    tampilkanTugas();
+    // 12. Mengambil data ketika website dibuka
+    ambilTodos();
 
-    console.log("JavaScript berhasil dijalankan!");
+    console.log("JavaScript Fullstack berhasil dijalankan!");
 
 });
